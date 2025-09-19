@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Candidata {
+  id              Int               @id @default(autoincrement())
+  nome            String            @db.VarChar(40)
+  clube           String            @db.VarChar(30)
+  idade           Int               @db.Int()
+  escolaridade    Escolaridades
+  sonho           String            @db.VarChar(255)
+  numVotos        Int               @default(0)   
+  votos           Voto[]    
+  @@map("candidatas") // devemos sempre criar no plural
+}
+
+enum Escolaridades {
+  Médio
+  Graduação
+  Pós_Graduação
+}
+
+model Cliente {
+  id              Int               @id @default(autoincrement())
+  nome            String            @db.VarChar(40)
+  cpf             String            @db.VarChar(11)
+  email           String            @db.VarChar(80) @unique
+  cidade          String            @db.VarChar(30)      
+  votos           Voto[]
+  @@map("clientes") // devemos sempre criar no plural
+}
+
+model Voto {
+  id              Int               @id @default(autoincrement())
+  cliente         Cliente           @relation(fields: [clienteID], references: [id])
+  clienteID       Int
+  candidata       Candidata         @relation(fields: [candidataID], references: [id])
+  candidataID     Int
+  justificativa   String?           @db.VarChar(255)     
+  data            DateTime          @default(now())
+  @@map("votos") // devemos sempre criar no plural
+}
+
+
